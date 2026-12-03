@@ -2,13 +2,23 @@
 
 ## What this is
 
-Personal fork of [umami-software/umami](https://github.com/umami-software/umami) v3.2.0,
-self-hosted web analytics. Deployed on Vercel, backed by Neon Postgres.
+Personal fork of [umami-software/umami](https://github.com/umami-software/umami),
+self-hosted web analytics. Deployed on Vercel, backed by Neon Postgres. The upstream
+version currently merged is `version` in `package.json`; merge history is in
+`docs/intent.md` (D-003, D-005, …).
 
 - `origin` = `aesopfrom0/umami` (this fork), `upstream` = `umami-software/umami`
-- The fork is intentionally **thin**: at time of writing, exactly one commit ahead of
-  upstream (`0bf8e038d`, geo headers). Keep it that way — every local commit is a
-  future merge conflict. Prefer configuration and env vars over patches.
+- The fork is intentionally **thin**: every line that differs from upstream is a future
+  merge conflict. Prefer configuration and env vars over patches. Check the current
+  delta with `git diff --stat upstream/master HEAD -- . ':!docs' ':!CLAUDE.md' ':!scripts/fork'`.
+  As of 2026-12-03 the code delta is:
+  - `src/lib/ip.ts`, `src/lib/detect.ts`: read visitor IP/geo from `x-umami-client-*`
+    headers unconditionally (upstream gates them behind `CLOUD_MODE`). Marked `FORK PATCH`.
+  - `src/app/not-found.tsx`: name the component function.
+  - `.gitignore`: `.vercel`.
+  - `src/test/README.md`: e2e runner is Playwright, not Cypress (upstream doc is stale).
+- Fork-only files (no upstream counterpart, so no conflicts): `CLAUDE.md`, `docs/`,
+  `scripts/fork/`.
 
 ## Target Users
 
