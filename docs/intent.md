@@ -199,6 +199,28 @@ git이 자동 병합했고, `x-umami-client-ip`는 여전히 `CLOUD_MODE` 게이
 21·22는 추가만 하므로 사실상 무해하고, 23·24는 이 DB에서 no-op이라 실제 롤백 대상이
 없다. 그래도 1번(백업)을 건너뛰지 말 것 — 위 수치는 오늘 기준이다.
 
+### D-005 (2026-12-03) — upstream v3.5.1 머지·배포
+
+`upstream/master` 머지 (v3.3.1 → v3.5.1, 머지 커밋 `d38026455`). 충돌은 `.gitignore`
+한 곳뿐(`.vercel`과 upstream 항목 둘 다 유지). FORK PATCH 2곳(`ip.ts`, `detect.ts`) 유지.
+upstream이 `ip.ts`에 `TRUSTED_PROXIES` 체인 처리를 추가했지만 미설정이라 동작 변화 없음.
+typecheck 0 에러, 테스트 1,559개 중 1개 실패 — `date.test.ts`의 timezone 의존 테스트로,
+로컬 KST에서만 깨지고 `TZ=UTC`에선 통과 (upstream 테스트 자체 문제, fork 무관).
+
+**마이그레이션 25~27은 전부 `CREATE TABLE`** (annotation, api_key, error_issue/event/rate_limit).
+기존 테이블 DDL 없음 → D-004 같은 사전 점검 불필요 수준. `DIRECT_DATABASE_URL`은 그대로 있음.
+
+**툴체인 변경 주의**: upstream이 `vercel.json`(installCommand `pnpm@12.3.4`)과
+`engines.pnpm`을 추가했고 lockfile이 v9다. 로컬 pnpm 8로 install하면 lockfile이 v6으로
+덮어써진다 — `npx pnpm@12.3.4 install`을 쓸 것. 스크립트명도 `build-db` → `build:db`
+식 콜론 표기로 바뀌었고 워크스페이스 패키지(`packages/api-client`, `packages/mcp`)는
+`build:packages`로 빌드해야 typecheck가 통과한다.
+
+**결과 (2026-12-03 07:28 UTC) — 성공**: 빌드 2분 Ready, 로그에 25~27 적용.
+`_prisma_migrations` 25~27 `finished_at NOT NULL`, 실패 0건. 이벤트 2,144,319 → 증가 지속
+(배포 후 18분간 145건 수집, 세션 국가 KR/JP/TH 등 정상 — geo 패치 동작). 유저 1·웹사이트 9
+그대로, DB 4,131 → 4,132 MB. `/`, `/login`, `/script.js`, `/api/heartbeat` 200.
+
 ## 5. 열린 항목
 
 - [x] ~~배포 검증용 테스트 행 삭제~~ — 2026-09-04 완료. `event_id`/`session_id` 지정으로
