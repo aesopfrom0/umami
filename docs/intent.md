@@ -20,7 +20,10 @@
 ## 2. 제약
 
 - 배포는 Vercel (`.vercel/project.json`, `prj_0qNE5O3NVCqzxMAZDaQzMlz3gRuT`)
-- fork는 upstream보다 1커밋 앞선 상태를 유지 — 머지 비용을 0에 가깝게 둔다
+- fork의 upstream 대비 코드 차분을 최소로 유지 — 머지 비용을 0에 가깝게 둔다.
+  커밋 수가 아니라 **upstream 파일을 몇 줄 바꿨나**가 기준이다. fork 전용 파일
+  (`CLAUDE.md`, `docs/`, `scripts/fork/`)은 충돌하지 않으므로 세지 않는다.
+  현재 차분 목록과 확인 명령은 `CLAUDE.md` "What this is"가 SSOT
 - 운영자 1명, 전담 DBA 없음
 - upstream(umami v3)은 **PostgreSQL 전용**이다. MySQL 지원은 v2에서 제거됐고
   MongoDB는 지원된 적이 없다
