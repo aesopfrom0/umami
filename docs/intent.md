@@ -221,6 +221,17 @@ typecheck 0 에러, 테스트 1,559개 중 1개 실패 — `date.test.ts`의 tim
 (배포 후 18분간 145건 수집, 세션 국가 KR/JP/TH 등 정상 — geo 패치 동작). 유저 1·웹사이트 9
 그대로, DB 4,131 → 4,132 MB. `/`, `/login`, `/script.js`, `/api/heartbeat` 200.
 
+**후속 (같은 날) — 위 툴체인 함정을 스크립트로 고정**: `scripts/fork/pnpm`(`engines.pnpm`을
+읽어 그 버전으로 실행, upstream 버전업 자동 추적)과 `scripts/fork/verify-upstream-merge.sh`
+(lockfile 형식, install, prisma generate, build:packages, typecheck, `TZ=UTC` 테스트,
+FORK PATCH 마커, 새 마이그레이션의 DROP/DELETE/UPDATE/TRUNCATE/ALTER 표시). 글로벌 pnpm은
+3곳(Volta node 이미지, `~/Library/pnpm`, Homebrew)에 8.9.2로 깔려 있어 건드리지 않았다.
+mise 핀은 기각: pnpm 12.3.4의 GitHub attestation 검증 실패, 프롬프트 hook 기반이라
+비대화형 셸(에이전트)에서 안 먹음, `.zshrc`의 "pnpm은 Volta 담당" 규칙과 충돌.
+덧붙여 위의 "pnpm 8이 lockfile을 v6으로 덮어썼다"는 **재현 안 됨**(추정이었다) — pnpm 8.9.2는
+`engines.pnpm` 불일치 시 exit 1로 거부하고 lockfile을 건드리지 않는 것을 두 번 확인했다.
+`src/tracker/index.test.ts`의 한 테스트는 전체 실행 중에만 간헐 실패한다(단독 5/5 통과, upstream).
+
 ## 5. 열린 항목
 
 - [x] ~~배포 검증용 테스트 행 삭제~~ — 2026-09-04 완료. `event_id`/`session_id` 지정으로

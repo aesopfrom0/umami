@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# FORK-LOCAL (aesopfrom0): not in upstream.
+#
+# Run pnpm at exactly the version upstream pins in package.json `engines.pnpm`,
+# regardless of the machine's global pnpm (which may be far older and rewrite
+# pnpm-lock.yaml into an incompatible format). Tracks upstream bumps automatically.
+#
+#   scripts/fork/pnpm install --frozen-lockfile
+#   scripts/fork/pnpm run build:packages
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+version="$(node -p "require('$root/package.json').engines?.pnpm ?? ''")"
+
+if [[ -z "$version" ]]; then
+  echo "scripts/fork/pnpm: package.json has no engines.pnpm; falling back to global pnpm" >&2
+  exec pnpm "$@"
+fi
+
+exec npx --yes "pnpm@$version" "$@"

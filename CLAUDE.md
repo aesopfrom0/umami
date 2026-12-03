@@ -59,10 +59,12 @@ SQL이면 방언 차이만 흡수하면 되고, 아니면 11k줄을 재작성해
 
 ## Working rules
 
-- **패키지 매니저는 `pnpm`** (`pnpm-lock.yaml`, workspace). 글로벌 yarn 선호의 예외.
+- **패키지 매니저는 `pnpm`, 단 `scripts/fork/pnpm` 으로 부른다.** 버전 SSOT는 upstream의
+  `package.json` `engines.pnpm`이고 래퍼가 그걸 읽어 실행한다. 글로벌 pnpm(이 머신은 8.9.2)은
+  버전 불일치로 거부되거나 lockfile 형식을 망가뜨린다. 글로벌 yarn 선호의 예외.
 - 스키마를 만지면 `prisma/migrations/`에 마이그레이션을 추가한다. 기존 마이그레이션
   파일은 **수정하지 말 것** — 이미 적용된 것들이다.
-- `src/generated/prisma/`는 빌드 산출물. 직접 편집 금지 (`pnpm build-db-client`).
+- `src/generated/prisma/`는 빌드 산출물. 직접 편집 금지 (`scripts/fork/pnpm run build:db`).
 - lint/format은 Biome (`pnpm lint`, `pnpm check`). ESLint 아님.
 - 테스트는 vitest (`pnpm test`). e2e는 Playwright.
 
@@ -70,7 +72,12 @@ SQL이면 방언 차이만 흡수하면 되고, 아니면 11k줄을 재작성해
 
 ```
 git fetch upstream && git log --oneline HEAD..upstream/master
+git merge upstream/master
+scripts/fork/verify-upstream-merge.sh   # READY 가 나와야 push. push = Vercel 배포 + 마이그레이션
 ```
+
+검증 단계와 함정 목록은 스크립트가 SSOT다. 새로 밟은 함정은 여기가 아니라 스크립트에 추가한다.
+결과는 `docs/intent.md`에 D-00N으로 남긴다.
 
 업스트림이 `src/queries/sql/` 나 `src/lib/prisma.ts` 를 건드리면 로컬 DB 관련 변경과
 충돌한다. 이것이 fork를 얇게 유지해야 하는 이유다.
